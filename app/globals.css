@@ -6,28 +6,28 @@
 ───────────────────────────────────────────── */
 
 :root {
-  --background: #fbfaf8;
-  --foreground: #1c1a24;
+  --background: #f8faf8;
+  --foreground: #16231d;
 
-  --muted: #77738a;
-  --border: #e8e5ec;
+  --muted: #6b7d74;
+  --border: #e2e9e4;
 
-  /* New palette: deep indigo + warm coral accent */
-  --accent: #6d5bff;
-  --accent-hover: #5a47f0;
-  --accent-soft: #ede9ff;
+  /* New palette: luxe emerald + warm gold accent */
+  --accent: #0f6b4c;
+  --accent-hover: #0b5a3f;
+  --accent-soft: #e3f2ea;
 
-  --coral: #ff6b6b;
-  --coral-hover: #f0504f;
+  --gold: #c9a227;
+  --gold-hover: #b38f1f;
 
   --surface: #ffffff;
-  --surface-subtle: #f5f3fa;
+  --surface-subtle: #f0f5f1;
 
   --success: #22c55e;
   --danger: #ef4444;
   --danger-hover: #dc2626;
 
-  --ring: rgba(109, 91, 255, 0.3);
+  --ring: rgba(15, 107, 76, 0.3);
 
   --radius-sm: 0.625rem;
   --radius-md: 0.875rem;
@@ -55,8 +55,8 @@
   --color-accent-hover: var(--accent-hover);
   --color-accent-soft: var(--accent-soft);
 
-  --color-coral: var(--coral);
-  --color-coral-hover: var(--coral-hover);
+  --color-gold: var(--gold);
+  --color-gold-hover: var(--gold-hover);
 
   --color-surface: var(--surface);
   --color-surface-subtle: var(--surface-subtle);
