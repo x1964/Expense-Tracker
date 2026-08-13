@@ -100,7 +100,7 @@ function TransactionListSkeleton() {
       {Array.from({ length: 3 }).map((_, index) => (
         <li
           key={index}
-          className="h-[76px] animate-pulse rounded-2xl border border-border bg-surface"
+          className="h-19 animate-pulse rounded-2xl border border-border bg-surface"
         />
       ))}
     </ul>

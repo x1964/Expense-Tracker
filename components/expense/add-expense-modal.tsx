@@ -1,20 +1,15 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { CATEGORIES } from "@/lib/constants";
+import { CATEGORIES, CATEGORY_MAP } from "@/lib/constants";
+import { formatCurrency, todayISO } from "@/lib/utils";
+import { useVoiceExpense } from "@/hooks/use-voice-expense";
 import type { ExpenseCategory, ExpenseFormData } from "@/types/expense";
 
 interface AddExpenseModalProps {
   isOpen: boolean;
   onClose: () => void;
   onSubmit: (data: ExpenseFormData) => void;
-}
-
-function todayISO(): string {
-  const now = new Date();
-  const offset = now.getTimezoneOffset();
-  const local = new Date(now.getTime() - offset * 60 * 1000);
-  return local.toISOString().slice(0, 10);
 }
 
 export default function AddExpenseModal({
@@ -47,6 +42,8 @@ function AddExpenseModalForm({ onClose, onSubmit }: AddExpenseModalFormProps) {
   const [date, setDate] = useState(todayISO());
   const [error, setError] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
+
+  const voice = useVoiceExpense();
 
   const dialogRef = useRef<HTMLDivElement>(null);
   const titleInputRef = useRef<HTMLInputElement>(null);
@@ -84,6 +81,30 @@ function AddExpenseModalForm({ onClose, onSubmit }: AddExpenseModalFormProps) {
     if (["e", "E", "+", "-"].includes(event.key)) {
       event.preventDefault();
     }
+  }
+
+  function handleVoiceButtonClick() {
+    if (
+      voice.status === "unsupported" ||
+      voice.status === "listening" ||
+      voice.status === "processing"
+    ) {
+      return;
+    }
+    setError(null);
+    voice.startListening();
+  }
+
+  function handleUseVoiceExpense() {
+    if (!voice.detected) return;
+
+    setTitle(voice.detected.title);
+    setAmount(String(voice.detected.amount));
+    setCategory(voice.detected.category);
+    setDate(voice.detected.date);
+    setError(null);
+    voice.reset();
+    titleInputRef.current?.focus();
   }
 
   function handleSubmit(event: React.FormEvent) {
@@ -250,6 +271,92 @@ function AddExpenseModalForm({ onClose, onSubmit }: AddExpenseModalFormProps) {
               onChange={(event) => setDate(event.target.value)}
               className="w-full rounded-xl border border-border bg-background px-4 py-2.5 text-foreground transition-colors duration-150 focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/40"
             />
+          </div>
+
+          {/* Voice input */}
+          <div className="flex flex-col items-center gap-3 rounded-2xl border border-dashed border-border bg-background/60 p-4">
+            <button
+              type="button"
+              onClick={handleVoiceButtonClick}
+              disabled={voice.status === "unsupported"}
+              aria-label="Add expense by voice"
+              title="Add expense by voice"
+              className="inline-flex items-center gap-2 rounded-full border border-border bg-surface px-4 py-2 text-sm font-medium text-foreground transition-colors duration-150 hover:bg-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent disabled:cursor-not-allowed disabled:opacity-50"
+            >
+              {voice.status === "listening" ? (
+                <>
+                  <span
+                    aria-hidden="true"
+                    className="h-2.5 w-2.5 rounded-full bg-red-500 motion-safe:animate-pulse"
+                  />
+                  Listening…
+                </>
+              ) : (
+                <>🎙️ Add by voice</>
+              )}
+            </button>
+
+            {voice.status === "unsupported" && (
+              <p className="text-center text-xs text-muted">
+                Voice input isn&apos;t supported in this browser. Please enter
+                the expense manually.
+              </p>
+            )}
+
+            {voice.status === "listening" && (
+              <p className="text-center text-xs text-muted">
+                Speak your expense — e.g. &ldquo;25 dollars on lunch&rdquo;.
+              </p>
+            )}
+
+            {voice.status === "processing" && (
+              <p className="text-center text-xs text-muted">
+                Processing your expense…
+              </p>
+            )}
+
+            {voice.transcript &&
+              (voice.status === "processing" ||
+                voice.status === "success" ||
+                voice.status === "error") && (
+                <p className="max-w-full text-center text-xs wrap-break-word text-muted italic">
+                  You said: &ldquo;{voice.transcript}&rdquo;
+                </p>
+              )}
+
+            {voice.status === "error" && voice.error && (
+              <div
+                role="alert"
+                className="w-full rounded-xl bg-red-50 p-3 text-center text-xs text-red-600"
+              >
+                <p>{voice.error}</p>
+                <p className="mt-1 text-red-500/80">
+                  Try saying &ldquo;25 dollars on lunch&rdquo;.
+                </p>
+              </div>
+            )}
+
+            {voice.status === "success" && voice.detected && (
+              <div className="w-full rounded-xl border border-accent/50 bg-accent/10 p-3">
+                <p className="text-xs font-medium text-foreground">
+                  ✓ Voice expense detected
+                </p>
+                <p className="mt-1 text-sm font-semibold text-foreground">
+                  {voice.detected.title}
+                </p>
+                <p className="text-sm text-muted">
+                  {formatCurrency(voice.detected.amount)} ·{" "}
+                  {CATEGORY_MAP[voice.detected.category].label} · Today
+                </p>
+                <button
+                  type="button"
+                  onClick={handleUseVoiceExpense}
+                  className="mt-2 w-full rounded-lg bg-accent px-3 py-2 text-sm font-medium text-foreground transition-colors duration-150 hover:bg-accent-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+                >
+                  Use this expense
+                </button>
+              </div>
+            )}
           </div>
 
           {error && (

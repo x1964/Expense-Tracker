@@ -25,6 +25,18 @@ export function generateId(): string {
   return `${Date.now()}-${Math.random().toString(36).slice(2, 10)}`;
 }
 
-export function cn(...classes: Array<string | false | null | undefined>): string {
+export function cn(
+  ...classes: Array<string | false | null | undefined>
+): string {
   return classes.filter(Boolean).join(" ");
+}
+
+// Local (not UTC) today, formatted as YYYY-MM-DD — matches <input type="date">.
+// Shared by the add-expense form and the voice-expense hook so the
+// "current date" definition never drifts between the two.
+export function todayISO(): string {
+  const now = new Date();
+  const offset = now.getTimezoneOffset();
+  const local = new Date(now.getTime() - offset * 60 * 1000);
+  return local.toISOString().slice(0, 10);
 }
