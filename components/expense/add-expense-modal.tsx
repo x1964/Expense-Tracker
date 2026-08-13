@@ -27,7 +27,11 @@ export default function AddExpenseModal({
   // Remounting the form each time the modal opens gives every field a fresh
   // initial state without needing an effect-driven reset.
   return (
-    <AddExpenseModalForm key="add-expense-form" onClose={onClose} onSubmit={onSubmit} />
+    <AddExpenseModalForm
+      key="add-expense-form"
+      onClose={onClose}
+      onSubmit={onSubmit}
+    />
   );
 }
 
@@ -42,6 +46,7 @@ function AddExpenseModalForm({ onClose, onSubmit }: AddExpenseModalFormProps) {
   const [category, setCategory] = useState<ExpenseCategory>("food");
   const [date, setDate] = useState(todayISO());
   const [error, setError] = useState<string | null>(null);
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
   const dialogRef = useRef<HTMLDivElement>(null);
   const titleInputRef = useRef<HTMLInputElement>(null);
@@ -65,8 +70,19 @@ function AddExpenseModalForm({ onClose, onSubmit }: AddExpenseModalFormProps) {
   }, [onClose]);
 
   function handleOverlayClick(event: React.MouseEvent<HTMLDivElement>) {
-    if (dialogRef.current && !dialogRef.current.contains(event.target as Node)) {
+    if (
+      dialogRef.current &&
+      !dialogRef.current.contains(event.target as Node)
+    ) {
       onClose();
+    }
+  }
+
+  // Number inputs still let the user type e/E/+/- which produces confusing
+  // values (scientific notation, negative signs). Block them at the key level.
+  function handleAmountKeyDown(event: React.KeyboardEvent<HTMLInputElement>) {
+    if (["e", "E", "+", "-"].includes(event.key)) {
+      event.preventDefault();
     }
   }
 
@@ -78,6 +94,7 @@ function AddExpenseModalForm({ onClose, onSubmit }: AddExpenseModalFormProps) {
 
     if (!trimmedTitle) {
       setError("Please enter what you spent on.");
+      titleInputRef.current?.focus();
       return;
     }
     if (!amount || Number.isNaN(parsedAmount) || parsedAmount <= 0) {
@@ -89,13 +106,19 @@ function AddExpenseModalForm({ onClose, onSubmit }: AddExpenseModalFormProps) {
       return;
     }
 
-    onSubmit({
-      title: trimmedTitle,
-      amount: parsedAmount,
-      category,
-      date,
-    });
-    onClose();
+    setError(null);
+    setIsSubmitting(true);
+    try {
+      onSubmit({
+        title: trimmedTitle,
+        amount: Math.round(parsedAmount * 100) / 100,
+        category,
+        date,
+      });
+      onClose();
+    } finally {
+      setIsSubmitting(false);
+    }
   }
 
   return (
@@ -136,9 +159,16 @@ function AddExpenseModalForm({ onClose, onSubmit }: AddExpenseModalFormProps) {
           </button>
         </div>
 
-        <form onSubmit={handleSubmit} className="mt-6 flex flex-col gap-5">
+        <form
+          onSubmit={handleSubmit}
+          noValidate
+          className="mt-6 flex flex-col gap-5"
+        >
           <div className="flex flex-col gap-1.5">
-            <label htmlFor="expense-title" className="text-sm font-medium text-foreground">
+            <label
+              htmlFor="expense-title"
+              className="text-sm font-medium text-foreground"
+            >
               What did you spend on?
             </label>
             <input
@@ -146,14 +176,19 @@ function AddExpenseModalForm({ onClose, onSubmit }: AddExpenseModalFormProps) {
               ref={titleInputRef}
               type="text"
               value={title}
+              maxLength={80}
               onChange={(event) => setTitle(event.target.value)}
               placeholder="Lunch"
+              aria-invalid={!!error}
               className="w-full rounded-xl border border-border bg-background px-4 py-2.5 text-foreground placeholder:text-muted/70 transition-colors duration-150 focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/40"
             />
           </div>
 
           <div className="flex flex-col gap-1.5">
-            <label htmlFor="expense-amount" className="text-sm font-medium text-foreground">
+            <label
+              htmlFor="expense-amount"
+              className="text-sm font-medium text-foreground"
+            >
               Amount
             </label>
             <div className="relative">
@@ -164,24 +199,32 @@ function AddExpenseModalForm({ onClose, onSubmit }: AddExpenseModalFormProps) {
                 id="expense-amount"
                 type="number"
                 inputMode="decimal"
-                min="0"
+                min="0.01"
                 step="0.01"
                 value={amount}
                 onChange={(event) => setAmount(event.target.value)}
+                onKeyDown={handleAmountKeyDown}
+                onWheel={(event) => event.currentTarget.blur()}
                 placeholder="24.50"
+                aria-invalid={!!error}
                 className="w-full rounded-xl border border-border bg-background py-2.5 pl-8 pr-4 text-foreground placeholder:text-muted/70 transition-colors duration-150 focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/40"
               />
             </div>
           </div>
 
           <div className="flex flex-col gap-1.5">
-            <label htmlFor="expense-category" className="text-sm font-medium text-foreground">
+            <label
+              htmlFor="expense-category"
+              className="text-sm font-medium text-foreground"
+            >
               Category
             </label>
             <select
               id="expense-category"
               value={category}
-              onChange={(event) => setCategory(event.target.value as ExpenseCategory)}
+              onChange={(event) =>
+                setCategory(event.target.value as ExpenseCategory)
+              }
               className="w-full rounded-xl border border-border bg-background px-4 py-2.5 text-foreground transition-colors duration-150 focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/40"
             >
               {CATEGORIES.map((cat) => (
@@ -193,19 +236,27 @@ function AddExpenseModalForm({ onClose, onSubmit }: AddExpenseModalFormProps) {
           </div>
 
           <div className="flex flex-col gap-1.5">
-            <label htmlFor="expense-date" className="text-sm font-medium text-foreground">
+            <label
+              htmlFor="expense-date"
+              className="text-sm font-medium text-foreground"
+            >
               Date
             </label>
             <input
               id="expense-date"
               type="date"
               value={date}
+              max={todayISO()}
               onChange={(event) => setDate(event.target.value)}
               className="w-full rounded-xl border border-border bg-background px-4 py-2.5 text-foreground transition-colors duration-150 focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/40"
             />
           </div>
 
-          {error && <p className="text-sm text-red-500">{error}</p>}
+          {error && (
+            <p role="alert" className="text-sm text-red-500">
+              {error}
+            </p>
+          )}
 
           <div className="mt-2 flex gap-3">
             <button
@@ -217,9 +268,10 @@ function AddExpenseModalForm({ onClose, onSubmit }: AddExpenseModalFormProps) {
             </button>
             <button
               type="submit"
-              className="flex-1 rounded-xl bg-accent px-4 py-2.5 font-medium text-foreground transition-colors duration-150 hover:bg-accent-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 active:scale-[0.98]"
+              disabled={isSubmitting}
+              className="flex-1 rounded-xl bg-accent px-4 py-2.5 font-medium text-foreground transition-colors duration-150 hover:bg-accent-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-60"
             >
-              Add expense
+              {isSubmitting ? "Adding…" : "Add expense"}
             </button>
           </div>
         </form>

@@ -52,9 +52,15 @@ export default function ExpenseDashboard() {
         </p>
 
         <div className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-3">
-          <SummaryCard label="Total spent" value={formatCurrency(summary.total)} />
+          <SummaryCard
+            label="Total spent"
+            value={formatCurrency(summary.total)}
+          />
           <SummaryCard label="Transactions" value={String(summary.count)} />
-          <SummaryCard label="Largest expense" value={formatCurrency(summary.largest)} />
+          <SummaryCard
+            label="Largest expense"
+            value={formatCurrency(summary.largest)}
+          />
         </div>
       </section>
 
@@ -68,12 +74,14 @@ export default function ExpenseDashboard() {
 
         <CategoryFilter filter={filter} onChange={setFilter} />
 
-        {isLoaded && (
+        {isLoaded ? (
           <TransactionList
             expenses={expenses}
             onDelete={deleteExpense}
             hasAnyExpenses={allExpenses.length > 0}
           />
+        ) : (
+          <TransactionListSkeleton />
         )}
       </section>
 
@@ -83,5 +91,18 @@ export default function ExpenseDashboard() {
         onSubmit={addExpense}
       />
     </div>
+  );
+}
+
+function TransactionListSkeleton() {
+  return (
+    <ul className="flex flex-col gap-3" aria-hidden="true">
+      {Array.from({ length: 3 }).map((_, index) => (
+        <li
+          key={index}
+          className="h-[76px] animate-pulse rounded-2xl border border-border bg-surface"
+        />
+      ))}
+    </ul>
   );
 }

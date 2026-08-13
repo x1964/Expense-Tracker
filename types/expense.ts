@@ -1,26 +1,29 @@
-export type ExpenseCategory =
-  | "food"
-  | "transport"
-  | "shopping"
-  | "bills"
-  | "entertainment"
-  | "health"
-  | "other";
+export const EXPENSE_CATEGORIES = [
+  "food",
+  "transport",
+  "shopping",
+  "bills",
+  "entertainment",
+  "health",
+  "other",
+] as const;
+
+export type ExpenseCategory = (typeof EXPENSE_CATEGORIES)[number];
 
 export interface Expense {
-  id: string;
-  title: string;
-  amount: number;
-  category: ExpenseCategory;
-  date: string;
-  createdAt: number;
+  readonly id: string;
+  readonly title: string;
+  readonly amount: number;
+  readonly category: ExpenseCategory;
+  readonly date: string;
+  readonly createdAt: number;
 }
 
-export type ExpenseFormData = {
+export interface ExpenseFormData {
   title: string;
   amount: number;
   category: ExpenseCategory;
   date: string;
-};
+}
 
 export type ExpenseFilter = ExpenseCategory | "all";

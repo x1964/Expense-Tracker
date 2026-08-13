@@ -32,7 +32,11 @@ export default function TransactionList({
   return (
     <ul className="flex flex-col gap-3">
       {expenses.map((expense) => (
-        <TransactionItem key={expense.id} expense={expense} onDelete={onDelete} />
+        <TransactionItem
+          key={expense.id}
+          expense={expense}
+          onDelete={onDelete}
+        />
       ))}
     </ul>
   );

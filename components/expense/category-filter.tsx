@@ -9,7 +9,10 @@ interface CategoryFilterProps {
   onChange: (filter: ExpenseFilter) => void;
 }
 
-export default function CategoryFilter({ filter, onChange }: CategoryFilterProps) {
+export default function CategoryFilter({
+  filter,
+  onChange,
+}: CategoryFilterProps) {
   return (
     <div
       role="tablist"
@@ -53,7 +56,7 @@ function FilterPill({
         "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-background",
         active
           ? "border-accent bg-accent text-foreground"
-          : "border-border bg-surface text-muted hover:border-foreground/20 hover:text-foreground"
+          : "border-border bg-surface text-muted hover:border-foreground/20 hover:text-foreground",
       )}
     >
       {label}

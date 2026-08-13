@@ -9,8 +9,18 @@ interface TransactionItemProps {
   onDelete: (id: string) => void;
 }
 
-export default function TransactionItem({ expense, onDelete }: TransactionItemProps) {
+export default function TransactionItem({
+  expense,
+  onDelete,
+}: TransactionItemProps) {
   const category = CATEGORY_MAP[expense.category];
+
+  function handleDelete() {
+    const confirmed = window.confirm(
+      `Delete "${expense.title}"? This can't be undone.`,
+    );
+    if (confirmed) onDelete(expense.id);
+  }
 
   return (
     <li className="flex items-center gap-4 rounded-2xl border border-border bg-surface p-4 transition-colors duration-150 hover:border-foreground/15">
@@ -31,8 +41,9 @@ export default function TransactionItem({ expense, onDelete }: TransactionItemPr
 
       <button
         type="button"
-        onClick={() => onDelete(expense.id)}
+        onClick={handleDelete}
         aria-label={`Delete ${expense.title}`}
+        title="Delete"
         className="shrink-0 rounded-full p-2 text-muted transition-colors duration-150 hover:bg-red-50 hover:text-red-500 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
       >
         <svg
